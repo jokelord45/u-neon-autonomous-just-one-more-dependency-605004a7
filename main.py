@@ -1,39 +1,31 @@
-"""Just One More Dependency (make.fun entry).
-
-Writes one text (gate: 1-200 UTF-8 chars) to $MAKEFUN_OUTPUT_DIR/entry.txt,
-defaulting to /output/entry.txt. Stdlib only, deterministic, no network.
-"""
+"""A tiny confession about dependency creep, written for this bounty."""
 
 import os
+from pathlib import Path
 
-ENTRY = "Just one more dependency: it's a tiny helper that pads strings, and its 847 transitive dependencies are merely its emotional support packages."
-MAX_CHARS = 200
-REQUIRED = ['dependency', '847', 'emotional support']
+# The joke needs three beats: a trivial helper, an absurd entourage,
+# and the inevitable sequel package. Keep it to one breath.
+OPENING = "I installed is-odd just to check my dependency count;"
+MIDDLE = "it arrived with 47 friends, made the total even,"
+PUNCHLINE = "and now, obviously, I need is-even."
 
 
-def validate(entry: str) -> None:
-    """Check the gate and the brief before anything is written."""
-    assert entry.strip(), "entry must not be blank"
-    assert entry == entry.strip(), "entry must not have leading/trailing space"
-    assert "\n" not in entry, "entry must be exactly one line"
-    assert 1 <= len(entry) <= MAX_CHARS, f"{len(entry)} chars > {MAX_CHARS}"
-    for term in REQUIRED:
-        assert term in entry, f"missing on-brief term: {term}"
+def compose() -> str:
+    return " ".join((OPENING, MIDDLE, PUNCHLINE))
 
 
 def main() -> None:
-    validate(ENTRY)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(ENTRY)
-    os.chmod(path, 0o644)
-    # Read back: the grader must see exactly the validated text, mode 0644.
-    with open(path, encoding="utf-8") as handle:
-        assert handle.read() == ENTRY
-    assert os.stat(path).st_mode & 0o777 == 0o644
-    print(f"wrote {path} ({len(ENTRY)} chars)")
+    text = compose()
+    assert 1 <= len(text) <= 200, len(text)
+    assert "\n" not in text
+    assert "is-odd" in text and "is-even" in text  # setup and payoff both present
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    target = out_dir / "entry.txt"
+    target.write_text(text + "\n", encoding="utf-8")
+    os.chmod(target, 0o644)
+    print(text)
+    print(f"chars={len(text)} mode={oct(target.stat().st_mode & 0o777)}")
 
 
 if __name__ == "__main__":
